@@ -11,6 +11,15 @@ carts from the PICO-8 BBS over Wi-Fi (Splore). Runs on the stock Cardputer ADV
 > run. PICO-8 is a trademark of Lexaloffle Games. If you like these games,
 > [buy PICO-8](https://www.lexaloffle.com/pico-8.php).
 
+![The cart list](docs/screenshots/menu.png)
+
+![Rustwing running](docs/screenshots/game.png)
+
+![The top screen on a 128x64 OLED](docs/screenshots/top-screen.png)
+
+*The cart list, a game (Rustwing), and the top screen on a 128x64 OLED.
+Captured from the PC build of the same code.*
+
 The emulator is based on [femto8](https://github.com/benbaker76/femto8), heavily
 reworked to fit in about 300 KB of RAM and run roughly 5x faster. Versions 1.0
 to 1.9 were called "PICO-8 for Cardputer".
