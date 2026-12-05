@@ -1,0 +1,23 @@
+"""tilt_test.py — tilt's learning and pressing (cardputer/src/Board.cpp) on a PC.
+
+    python3 tools/tilt_test/tilt_test.py
+
+Takes the tilt code out of Board.cpp as it is, puts a pretend sensor under it
+(axes swapped and turned, as an unknown chip mounting; then turned 35 degrees
+more), teaches it "right" and "up" as a player would, and checks the arrows at
+three ways of holding it, diagonals, and where a lean presses and lets go."""
+import os, subprocess, sys, tempfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+src = open(os.path.join(HERE, '..', '..', 'cardputer', 'src', 'Board.cpp')).read()
+a = src.index('// ---- tilt ----'); b = src.index('static void clearOsd()')
+a2 = src.index('void setTiltActive(bool inGame)'); b2 = src.index('}', a2) + 1
+HEAD = "\n#include <cmath>\n#include <cstdio>\n#include <cstdint>\n#include <cstring>\n#include <initializer_list>\nenum : uint16_t { B_LEFT = 1, B_RIGHT = 2, B_UP = 4, B_DOWN = 8, B_O = 16, B_X = 32, B_PAUSE = 64, B_ESCAPE = 256 };\nenum { OSD_NONE, OSD_VOLUME, OSD_BRIGHTNESS, OSD_TILT };\nenum { TILT_OFF, TILT_ON, TILT_SAY_RIGHT, TILT_SAY_UP, TILT_NONE };\ntypedef void (*OsdFn)(int, int);\nstatic uint32_t g_ms, s_osdUntil;\nstatic uint32_t millis() { return g_ms; }\nstatic float dev[3];\nstatic int mount;                     // 0: axes swapped and turned; 1: also turned 35 degrees about another axis\nstruct ImuT { bool getAccel(float *x, float *y, float *z) {\n    float c[3] = {-dev[1], dev[2], -dev[0]};\n    if (mount) { float t = 35 * M_PI / 180, X = c[0] * cosf(t) - c[2] * sinf(t), Z = c[0] * sinf(t) + c[2] * cosf(t); c[0] = X; c[2] = Z; }\n    *x = c[0] * 1.02f; *y = c[1] * 0.98f; *z = c[2]; return true; } };   // (and not quite 1 g)\nstruct { ImuT Imu; } M5;\nstruct { float f[3]; int8_t u; bool t; void putBool(const char *, bool v) { t = v; } void putChar(const char *, int8_t v) { u = v; } void putFloat(const char *k, float v) { f[k[4] - 'X'] = v; } } s_prefs;\nstatic int said = -1; static void osdfn(int w, int v) { if (w == OSD_TILT) said = v; }\n"
+TAIL = '\nstatic float holdAt = 30;\nstatic void hold(float rollDeg, float pitchDeg)    // held at holdAt degrees towards the player; roll right +, top away +\n{\n    float r = rollDeg * M_PI / 180, p = (holdAt + pitchDeg) * M_PI / 180;\n    dev[0] = sinf(r);  dev[1] = cosf(r) * sinf(p);  dev[2] = -cosf(r) * cosf(p);\n}\nstatic void run(int ms) { for (int t = 0; t < ms; t += 10) { g_ms += 10; tiltLook(g_ms); } }\nstatic const char *btn() { static char s[8]; s[0] = 0; if (s_tiltButtons & B_LEFT) strcat(s, "L"); if (s_tiltButtons & B_RIGHT) strcat(s, "R"); if (s_tiltButtons & B_UP) strcat(s, "U"); if (s_tiltButtons & B_DOWN) strcat(s, "D"); return s[0] ? s : "-"; }\nstatic int check(float r, float p, const char *want) { hold(r, p); run(50); bool ok = !strcmp(btn(), want); printf("  roll %+3.0f pitch %+3.0f -> %-3s%s\\n", r, p, btn(), ok ? "" : "  WRONG"); return !ok; }\nint main(int argc, char **argv)\n{\n    mount = argc > 1;\n    s_osd = osdfn; s_hasImu = true;\n    hold(0, 0); setTilt(true); run(400);\n    printf("asks: %s\\n", said == TILT_SAY_RIGHT ? "tilt it right" : "?");\n    hold(25, 0); run(300); hold(0, 0); run(300);\n    printf("asks: %s\\n", said == TILT_SAY_UP ? "tilt it up" : "?");\n    hold(0, 25); run(300); hold(0, 0); run(300);\n    printf("then: %s\\n", said == TILT_ON ? "tilt on" : "?");\n    int bad = 0;\n    for (float h : {30.0f, 55.0f, 10.0f}) {     // games started holding it at other angles\n        holdAt = h;\n        setTiltActive(false); hold(0, 0); setTiltActive(true); run(400);\n        printf("held at %.0f degrees:\\n", h);\n        bad += check(0, 0, "-") + check(20, 0, "R") + check(-20, 0, "L") + check(0, 20, "U") + check(0, -20, "D")\n             + check(18, 18, "RU") + check(-18, -18, "LD") + check(10, 0, "-") + check(0, 10, "-");\n    }\n    holdAt = 30; setTiltActive(false); hold(0, 0); setTiltActive(true); run(400);\n    hold(14, 0); run(50); printf("14 -> %s, ", btn()); hold(10, 0); run(50); printf("back to 10 -> %s, ", btn()); hold(7, 0); run(50); printf("7 -> %s\\n", btn());\n    printf("%s\\n", bad ? "FAILED" : "all right");\n    return bad;\n}\n'
+d = tempfile.mkdtemp()
+open(os.path.join(d, 't.cpp'), 'w').write(HEAD + src[a:b] + src[a2:b2] + TAIL)
+subprocess.run(['g++', '-std=c++17', '-O1', '-w', '-o', os.path.join(d, 't'), os.path.join(d, 't.cpp')], check=True)
+bad = subprocess.run([os.path.join(d, 't')]).returncode
+print('--- the sensor turned 35 degrees more:')
+bad |= subprocess.run([os.path.join(d, 't'), 'odd'], stdout=subprocess.DEVNULL).returncode
+print('all right' if not bad else 'FAILED')
+sys.exit(1 if bad else 0)

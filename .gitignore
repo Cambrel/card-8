@@ -1,0 +1,23 @@
+# builds
+.pio/
+dist/
+host/build/
+host/p8host
+tools/ui_preview/preview
+tools/ui_preview/*.o
+tools/bbs_test/bbs_test
+tools/pad_test/pad_test
+tools/top_test/top_test
+/cdata/
+__pycache__/
+*.pyc
+
+# games other people made: used by the tests, never published (see carts-local/README.md)
+carts-local/*
+!carts-local/README.md
+
+# editors
+.vscode/
+.idea/
+*.swp
+.DS_Store
