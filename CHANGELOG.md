@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3 - 2026-12-24
+
+- New logo: an 8 with a pixel sunset in it, and new lettering on the start
+  screen.
+- Fixed: `.p8` carts with a label showed "no label" in the menu (`.p8.png` carts
+  were fine).
+
 ## 2.2 - 2026-12-03
 
 - Top screen: a small display on the Grove port shows the cart's label, name,

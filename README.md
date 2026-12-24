@@ -1,3 +1,5 @@
+![Card-8](docs/logo.png)
+
 # Card-8
 
 Unofficial PICO-8 cart player for the **M5Stack Cardputer ADV**.

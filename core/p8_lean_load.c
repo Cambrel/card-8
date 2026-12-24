@@ -470,7 +470,7 @@ static int load_p8(FILE *f, uint8_t *rom, char **code, uint8_t *label)
         if (s == S_HEAD && !strncmp(line, "pico-8 cartridge", 16)) seen_head = true;
         if (ns >= 0) { s = ns; at = 0; ln = 0; tline = tn; continue; }
         int w = 0;
-        if (!mem) { ln = 0; continue; }
+        if (!mem && s != S_LABEL) { ln = 0; continue; }   /* (a label is still read when asked for alone) */
         switch (s) {
         case S_GFX:
             hex_to_bytes(mem + MEMORY_SPRITES + at, 0x4300 - (MEMORY_SPRITES + at), line, (int)ln, &w); at += w; break;

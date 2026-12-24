@@ -273,6 +273,35 @@ def ic_tilt():
     return big.crop((cx - w * S // 2, cy - h * S // 2, cx - w * S // 2 + w * S, cy - h * S // 2 + h * S))
 
 
+# The name, as the logo has it: letters cut out of cards, leaning. Two masks the
+# same size (the letters, and the 8 in its own colour); Brand.cpp draws them
+# three times, a pixel apart, for the cyan and red behind them.
+WORD_H = 22
+
+
+def ic_word(eight):
+    n = 1.9                                            # the cut corners; a letter is 7 x 10
+    win, leg = [(2.4, 2.5), (4.6, 2.5), (4.6, 4.5), (2.4, 4.5)], [(2.4, 6.7), (4.6, 6.7), (4.6, 10.1), (2.4, 10.1)]
+    letters = {
+        'C': ([(0, 0), (7 - n, 0), (7, n), (7, 10), (0, 10)], [[(2.4, 2.5), (7.1, 2.5), (7.1, 7.5), (2.4, 7.5)]], 7),
+        'A': ([(n, 0), (7 - n, 0), (7, n), (7, 10), (0, 10), (0, n)], [win, leg], 7),
+        'R': ([(0, 0), (7 - n, 0), (7, n), (7, 4.7), (6.1, 5.6), (7, 6.5), (7, 10), (0, 10)], [win, leg], 7),
+        'D': ([(0, 0), (7 - n, 0), (7, n), (7, 10 - n), (7 - n, 10), (0, 10)], [[(2.4, 2.5), (4.6, 2.5), (4.6, 7.5), (2.4, 7.5)]], 7),
+        '-': ([(0, 3.9), (3.4, 3.9), (3.4, 6.1), (0, 6.1)], [], 3.4),
+        '8': ([(0, 0), (7 - n, 0), (7, n), (7, 4.1), (6.1, 5), (7, 5.9), (7, 10), (0, 10), (0, 5.9), (0.9, 5), (0, 4.1)],
+              [[(2.4, 2.3), (4.6, 2.3), (4.6, 3.9), (2.4, 3.9)], [(2.4, 6.1), (4.6, 6.1), (4.6, 7.9), (2.4, 7.9)]], 7)}
+    u, gap, lean = WORD_H / 10, 0.9, 0.13
+    im, d = canvas(int((5 * 7 + 3.4 + 5 * gap + 10 * lean) * u + 1), WORD_H)
+    x = 0
+    for ch in 'CARD-8':
+        body, holes, adv = letters[ch]
+        if (ch == '8') == eight:
+            for i, shape in enumerate([body] + holes):
+                d.polygon([tuple(P((x + a + lean * (10 - b)) * u, b * u)) for a, b in shape], fill=0 if i else 255)
+        x += adv + gap
+    return im
+
+
 ICONS = [
     ('ENTER', ic_enter), ('GLOBE', ic_globe), ('SEARCH', ic_search), ('LOCK', ic_lock),
     ('CHEV_L', lambda: ic_chev(True)), ('CHEV_R', lambda: ic_chev(False)), ('CHECK', ic_check),
@@ -281,6 +310,7 @@ ICONS = [
     ('LEFT', lambda: ic_tri(-1, 0)), ('RIGHT', lambda: ic_tri(1, 0)), ('BACK', ic_back), ('WIFI', ic_wifi),
     ('STAR', ic_star), ('RING', ic_ring), ('BIG_L', lambda: ic_big_chev(True)), ('BIG_R', lambda: ic_big_chev(False)),
     ('EYE_OFF', ic_eye_off), ('SUN', ic_sun), ('PLANET', ic_planet), ('EYE', ic_eye), ('TILT', ic_tilt),
+    ('WORD', lambda: ic_word(False)), ('WORD_8', lambda: ic_word(True)),
 ]
 
 
@@ -341,7 +371,7 @@ def main():
 
 
 def sheet(icons, path):
-    im = Image.new('RGB', (240, 60), (16, 22, 44))
+    im = Image.new('RGB', (240, 86), (16, 22, 44))
     x, y = 4, 4
     for n, w, h, rows in icons:
         if x + w > 236:
@@ -353,7 +383,7 @@ def sheet(icons, path):
                     b = im.getpixel((x + xx, y + yy))
                     im.putpixel((x + xx, y + yy), tuple((b[i] * (15 - a) + 255 * a) // 15 for i in range(3)))
         x += w + 4
-    im.resize((960, 240), Image.NEAREST).save(path)
+    im.resize((960, 344), Image.NEAREST).save(path)
 
 
 if __name__ == '__main__':

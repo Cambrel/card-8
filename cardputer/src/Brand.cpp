@@ -34,11 +34,21 @@ uint32_t s_last;
 
 constexpr int SPLASH_BAR_X = 85, SPLASH_BAR_Y = 121, SPLASH_BAR_W = 70;
 
+// the name, in the logo's lettering: red, cyan, then itself, each a pixel further up and left
+void wordmark(int x, int y)
+{
+    for (int k = 2; k >= 0; k--) {
+        const ui::Rgb behind = k == 2 ? 0xFF003C : 0x00F0FF;
+        ui::icon(ui::IC_WORD, x + k, y + k, k ? behind : INK);
+        ui::icon(ui::IC_WORD_8, x + k, y + k, k ? behind : 0xFCEE0A);
+    }
+}
+
 void paintSplash(float p, uint32_t ms)
 {
     ui::backdrop(DUSK);
-    emblem(88, 11, 2);
-    ui::textCentre(ui::BIG, 120, 99, "CARD-8", INK);
+    emblem(88, 7, 2);
+    wordmark(120 - ui::iconW(ui::IC_WORD) / 2, 75);
     ui::textCentre(ui::SMALL, 120, 112, "unofficial PICO-8 player", SOFT, 210);
     bar(SPLASH_BAR_X, SPLASH_BAR_Y, SPLASH_BAR_W, p, ms);
     ui::textRight(ui::SMALL, 235, 130, cfg::VERSION, SOFT, 110);

@@ -7,7 +7,7 @@ namespace cfg {
 
 // The version, once: the splash, the pause menu's "show version" and what Splore
 // tells the BBS it is all come from here (and tools/release.sh reads this line).
-#define CARD8_VERSION "2.2"
+#define CARD8_VERSION "2.3"
 constexpr const char *NAME = "Card-8";
 constexpr const char *VERSION = CARD8_VERSION;
 // Splore says plainly what it is: a third-party player, not PICO-8 itself.

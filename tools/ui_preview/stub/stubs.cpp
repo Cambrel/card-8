@@ -253,6 +253,7 @@ void previewOsd(int what, int value) { if (board::s_osdFn) board::s_osdFn(what, 
 // size there is (topNN-SIZE.pgm beside the frames; tops.txt says which is which).
 #include "Top.h"
 #include "brand_data.h"
+#include "Config.h"
 extern "C" {
 #include "top_draw.h"
 }
@@ -271,7 +272,7 @@ void show(const char *title, const uint8_t *label, bool inGame)
     s.minutes = inGame ? 7 : 0;
     s.battery = 87;
     s.volume = 128;
-    strcpy(s.version, "2.2");
+    strcpy(s.version, CARD8_VERSION);
     char path[300];
     snprintf(path, sizeof path, "%s/tops.txt", g_outDir);
     FILE *list = fopen(path, n ? "a" : "w");

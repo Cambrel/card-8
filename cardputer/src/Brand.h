@@ -1,5 +1,5 @@
-// Brand.h — the look, in one place: the system's colours, the logo (an original
-// cartridge emblem, pixel art kept in flash), the pieces every screen is built
+// Brand.h — the look, in one place: the system's colours, the logo (an 8
+// with a sunset in it, pixel art kept in flash), the pieces every screen is built
 // from (key caps, the battery, the bar), the boot splash, the bar that moves
 // while something slow happens, and the key hints either side of a game.
 //
